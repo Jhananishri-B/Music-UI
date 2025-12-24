@@ -1,0 +1,387 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Music Player UI</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #09090b;
+            --sidebar-color: #111114;
+            --accent-color: #8b5cf6;
+            --text-main: #ffffff;
+            --text-dim: #a1a1aa;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styles */
+        aside {
+            width: 260px;
+            background-color: var(--sidebar-color);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav ul {
+            list-style: none;
+        }
+
+        nav ul li {
+            padding: 12px 0;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        nav ul li:hover, nav ul li.active {
+            color: var(--text-main);
+        }
+
+        nav ul li i {
+            width: 20px;
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #1e1b4b 0%, #09090b 40%);
+        }
+
+        .header-search {
+            width: 100%;
+            max-width: 400px;
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-search input {
+            background: none;
+            border: none;
+            color: white;
+            outline: none;
+            width: 100%;
+        }
+
+        .featured-card {
+            margin-top: 2rem;
+            height: 250px;
+            border-radius: 20px;
+            background: linear-gradient(to right, rgba(139, 92, 246, 0.8), rgba(236, 72, 153, 0.5)), 
+                        url('https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1000&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Song List */
+        .section-title {
+            margin: 2rem 0 1rem;
+            font-size: 1.2rem;
+        }
+
+        .song-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .song-item {
+            display: grid;
+            grid-template-columns: 50px 1fr 1fr 100px 50px;
+            align-items: center;
+            padding: 10px;
+            border-radius: 10px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .song-item:hover {
+            background: var(--glass);
+        }
+
+        .song-item img {
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .song-info h4 { font-size: 0.9rem; }
+        .song-info p { font-size: 0.8rem; color: var(--text-dim); }
+
+        /* Player Bar */
+        .player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            background: rgba(17, 17, 20, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 100;
+        }
+
+        .current-track {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 300px;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .control-btns {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            font-size: 1.2rem;
+        }
+
+        .play-btn {
+            width: 40px;
+            height: 40px;
+            background: white;
+            color: black;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .progress-container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .progress-fill {
+            width: 45%;
+            height: 100%;
+            background: var(--accent-color);
+            border-radius: 2px;
+        }
+
+        .volume-controls {
+            width: 300px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-dim);
+        }
+
+        .volume-bar {
+            width: 100px;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside>
+        <div class="logo">
+            <i class="fas fa-compact-disc"></i>
+            <span>VibeMusic</span>
+        </div>
+        <nav>
+            <p style="color: var(--text-dim); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 1rem;">Menu</p>
+            <ul>
+                <li class="active"><i class="fas fa-home"></i> Home</li>
+                <li><i class="fas fa-compass"></i> Discover</li>
+                <li><i class="fas fa-layer-group"></i> Library</li>
+                <li><i class="fas fa-heart"></i> Liked Songs</li>
+            </ul>
+        </nav>
+        <nav>
+            <p style="color: var(--text-dim); font-size: 0.7rem; text-transform: uppercase; margin-bottom: 1rem;">Playlists</p>
+            <ul>
+                <li><i class="fas fa-plus-square"></i> Create New</li>
+                <li><i class="fas fa-music"></i> Chill Lofi</li>
+                <li><i class="fas fa-bolt"></i> Workout Mix</li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+        <header>
+            <div class="header-search">
+                <i class="fas fa-search" style="color: var(--text-dim);"></i>
+                <input type="text" placeholder="Search for artists, songs, or albums">
+            </div>
+        </header>
+
+        <section class="featured-card">
+            <p style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px;">Trending Now</p>
+            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Midnight City</h1>
+            <p style="margin-bottom: 1.5rem;">The latest electronic masterpiece by M83. Stream it now.</p>
+            <div style="display: flex; gap: 10px;">
+                <button style="padding: 10px 25px; border-radius: 20px; border: none; background: white; font-weight: 600; cursor: pointer;">Play Now</button>
+                <button style="padding: 10px 25px; border-radius: 20px; border: 1px solid white; background: transparent; color: white; cursor: pointer;">Add to Library</button>
+            </div>
+        </section>
+
+        <h3 class="section-title">Popular Tracks</h3>
+        <div class="song-list">
+            <!-- Song Item 1 -->
+            <div class="song-item">
+                <span>01</span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <img src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=100&q=80" alt="cover">
+                    <div class="song-info">
+                        <h4>Starboy</h4>
+                        <p>The Weeknd</p>
+                    </div>
+                </div>
+                <span style="color: var(--text-dim);">Starboy (Deluxe)</span>
+                <span style="color: var(--text-dim);">3:50</span>
+                <i class="far fa-heart"></i>
+            </div>
+            <!-- Song Item 2 -->
+            <div class="song-item">
+                <span>02</span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <img src="https://images.unsplash.com/photo-1493225255756-d9584f8606e9?w=100&q=80" alt="cover">
+                    <div class="song-info">
+                        <h4>Blinding Lights</h4>
+                        <p>The Weeknd</p>
+                    </div>
+                </div>
+                <span style="color: var(--text-dim);">After Hours</span>
+                <span style="color: var(--text-dim);">3:22</span>
+                <i class="fas fa-heart" style="color: var(--accent-color);"></i>
+            </div>
+             <!-- Song Item 3 -->
+             <div class="song-item">
+                <span>03</span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <img src="https://images.unsplash.com/photo-1459749411177-042180ce673c?w=100&q=80" alt="cover">
+                    <div class="song-info">
+                        <h4>Heat Waves</h4>
+                        <p>Glass Animals</p>
+                    </div>
+                </div>
+                <span style="color: var(--text-dim);">Dreamland</span>
+                <span style="color: var(--text-dim);">3:58</span>
+                <i class="far fa-heart"></i>
+            </div>
+        </div>
+    </main>
+
+    <!-- Player Bar -->
+    <div class="player-bar">
+        <div class="current-track">
+            <img src="https://images.unsplash.com/photo-1493225255756-d9584f8606e9?w=100&q=80" style="width: 50px; height: 50px; border-radius: 5px;">
+            <div class="song-info">
+                <h4>Blinding Lights</h4>
+                <p>The Weeknd</p>
+            </div>
+            <i class="far fa-heart" style="margin-left: 10px; cursor: pointer;"></i>
+        </div>
+
+        <div class="controls">
+            <div class="control-btns">
+                <i class="fas fa-random" style="font-size: 0.9rem; color: var(--text-dim);"></i>
+                <i class="fas fa-step-backward"></i>
+                <div class="play-btn"><i class="fas fa-play"></i></div>
+                <i class="fas fa-step-forward"></i>
+                <i class="fas fa-redo" style="font-size: 0.9rem; color: var(--text-dim);"></i>
+            </div>
+            <div class="progress-container">
+                <span>1:45</span>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <span>3:22</span>
+            </div>
+        </div>
+
+        <div class="volume-controls">
+            <i class="fas fa-list"></i>
+            <i class="fas fa-desktop"></i>
+            <i class="fas fa-volume-up"></i>
+            <div class="volume-bar">
+                <div class="progress-fill" style="width: 70%;"></div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
